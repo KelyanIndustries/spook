@@ -1,0 +1,52 @@
+name: Bug report
+description: Something in Spook does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug!
+        If the problem is wrong **transport data** (timetable, stop, line), use the *Data issue* template instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Search from "Namur" to "Liège-Guillemins"
+        2. Exclude line ...
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Journey search
+        - Exclusions
+        - Real-time
+        - Community reports
+        - Reliability score
+        - Translations
+        - Other
+  - type: input
+    id: environment
+    attributes:
+      label: Device / browser
+      placeholder: "Android 15, Chrome 131"
+  - type: dropdown
+    id: language
+    attributes:
+      label: App language
+      options: [Français, Nederlands, English]
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, logs, anything else

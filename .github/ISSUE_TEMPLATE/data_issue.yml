@@ -1,0 +1,48 @@
+name: Data issue
+description: A timetable, line, stop or real-time information looks wrong.
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Spook uses the operators' open data. This form helps us find out whether the problem comes from Spook or from the source data.
+  - type: dropdown
+    id: operator
+    attributes:
+      label: Operator
+      options: [SNCB/NMBS, TEC, STIB/MIVB, De Lijn, Not sure]
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem
+      options:
+        - Trip did not run (ghost trip)
+        - Wrong schedule
+        - Stop missing or misplaced
+        - Line missing or wrong
+        - Real-time information wrong
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: line
+    attributes:
+      label: Line and direction
+      placeholder: "TEC 12, direction Jambes"
+  - type: input
+    id: stop
+    attributes:
+      label: Stop(s)
+  - type: input
+    id: when
+    attributes:
+      label: Date and time observed
+      placeholder: "2026-11-30 07:42"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
