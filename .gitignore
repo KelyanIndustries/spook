@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.expo/
+.expo-shared/
+web-build/
+.turbo/
+coverage/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OpenTripPlanner artefacts (large, generated)
+infra/otp/data/*.zip
+infra/otp/data/*.pbf
+infra/otp/data/*.obj
+infra/otp/data/graph*
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+
+# Local tooling
+.claude/settings.local.json
