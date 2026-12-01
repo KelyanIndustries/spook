@@ -87,6 +87,25 @@ Drizzle ([ADR-0019](../../docs/adr/0019-database-access-drizzle.md)).
 |---|---|
 | `stops` | Stop index for the search box, one row per station ([ADR-0018](../../docs/adr/0018-search-stops-and-places.md)) |
 
+### Stop index
+
+`pnpm db:import-stops` rebuilds the `stops` table from the graph of
+`OTP_URL`. Run it after the migrations and after each graph build. It
+replaces the whole table in one transaction, in about 5 seconds.
+
+Grouping, in [`src/stops/group.ts`](src/stops/group.ts):
+
+- A station with its quays and platforms gives one row. SNCB, TEC and the
+  STIB metro have stations.
+- Stops without a station (De Lijn, most of STIB) are grouped by feed and
+  name, when they stand within 500 m of each other. So "FLAGEY" is one row
+  for its ten STIB stops, but two "Tongerlo Bosstraat" in different towns
+  stay apart.
+- Stops that no route serves are left out.
+
+With the Belgian graph of 2026-12-01: 69,197 stops give 30,322 rows (SNCB
+637, STIB 930, TEC 15,704, De Lijn 13,051).
+
 ## Tests
 
 `pnpm test` runs the `*.test.ts` files with Node's test runner. They use

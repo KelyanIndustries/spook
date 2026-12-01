@@ -67,6 +67,13 @@ To update the data, download the dump again and rerun the import.
 With the graph built, `docker compose up -d` starts PostgreSQL, OTP and the
 API. `http://127.0.0.1:3000/health` tells whether the API reaches both.
 
+The stop index of the search is built from the graph, once OTP runs and
+after each graph build:
+
+```sh
+docker compose run --rm api node apps/api/src/db/import-stops.ts
+```
+
 To stop: `docker compose down`. Add `-v` to also delete the database.
 
 ## Services

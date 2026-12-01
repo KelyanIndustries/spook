@@ -14,7 +14,8 @@
     "test:coverage": "c8 node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node --env-file-if-exists=.env src/db/migrate.ts"
+    "db:migrate": "node --env-file-if-exists=.env src/db/migrate.ts",
+    "db:import-stops": "node --env-file-if-exists=.env src/db/import-stops.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
