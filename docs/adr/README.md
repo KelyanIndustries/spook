@@ -49,3 +49,4 @@ Statuses: `Proposed`, `Accepted`, `Rejected`, `Deprecated`,
 | [0014](0014-conventional-commits-and-branching.md) | Conventional Commits and trunk-based branching | Accepted |
 | [0015](0015-open-data-sources-and-attribution.md) | Open data sources and attribution | Accepted |
 | [0016](0016-user-accounts-and-privacy.md) | User accounts and privacy | Proposed |
+| [0017](0017-linting-and-formatting-biome.md) | Linting and formatting: Biome | Accepted |
