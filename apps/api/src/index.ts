@@ -1,21 +1,18 @@
 import { serve } from "@hono/node-server";
-import postgres from "postgres";
 import { createApp } from "./app.ts";
 import { loadConfig } from "./config.ts";
-import { otpCheck, postgresCheck } from "./health.ts";
+import { createDb, pingDb } from "./services/db.ts";
+import { pingOtp } from "./services/otp.ts";
 
 const config = loadConfig();
-
-// Connects lazily, so the API starts even if PostgreSQL is not up yet.
-const sql = postgres(config.databaseUrl, {
-  connect_timeout: 5,
-  onnotice: () => {},
-});
+const db = createDb(config.databaseUrl);
 
 const app = createApp({
-  checks: {
-    postgres: postgresCheck(sql),
-    otp: otpCheck(config.otpUrl),
+  health: {
+    checks: {
+      postgres: () => pingDb(db),
+      otp: (signal) => pingOtp(config.otpUrl, signal),
+    },
   },
 });
 
@@ -26,7 +23,7 @@ const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
 function shutdown(signal: NodeJS.Signals) {
   console.log(`${signal} received, shutting down`);
   server.close(async () => {
-    await sql.end({ timeout: 5 });
+    await db.end({ timeout: 5 });
     process.exit(0);
   });
 }

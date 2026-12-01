@@ -29,6 +29,23 @@ Or in Docker, with the rest of the stack: `docker compose up -d` in `infra/`.
 | `DATABASE_URL` | required | `postgres://user:password@host:port/db` |
 | `OTP_URL` | required | Base URL of OpenTripPlanner, e.g. `http://127.0.0.1:8080` |
 
+## Layout
+
+```
+src/
+├── index.ts      entry point: reads the config, connects, starts the server
+├── app.ts        createApp(): mounts the routes, exports AppType
+├── config.ts     environment variables
+├── routes/       one file per route group, mounted in app.ts
+├── services/     clients for external dependencies (PostgreSQL, OTP)
+└── lib/          shared helpers with no dependency on the rest
+```
+
+Routes get their dependencies from `createApp()`, they don't import
+`services/` themselves. `index.ts` is the only place that wires real services,
+so tests can pass fakes. Tests sit next to the file they test
+(`routes/health.test.ts`).
+
 ## Routes
 
 | Route | Answer |
@@ -48,7 +65,8 @@ const api = hc<AppType>("http://127.0.0.1:3000");
 const res = await api.health.$get();
 ```
 
-Routes must stay chained in `createApp` (`new Hono().get(...).get(...)`),
+Routes must stay chained, in `createApp` (`.route(...).route(...)`) and in
+each route file (`.get(...).post(...)`),
 otherwise the type loses them.
 
 ## Tests
