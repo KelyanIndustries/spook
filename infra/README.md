@@ -49,6 +49,9 @@ Without `graph.obj`, the `otp` container exits and keeps restarting.
 The GraphQL API is then at `http://127.0.0.1:8080/otp/gtfs/v1` and the debug
 map at `http://127.0.0.1:8080/`.
 
+With the graph built, `docker compose up -d` starts PostgreSQL, OTP and the
+API. `http://127.0.0.1:3000/health` tells whether the API reaches both.
+
 To stop: `docker compose down`. Add `-v` to also delete the database.
 
 ## Services
@@ -59,7 +62,7 @@ To stop: `docker compose down`. Add `-v` to also delete the database.
 | `otp` | Done | `127.0.0.1` only | OpenTripPlanner, `--load --serve` |
 | `otp-builder` | Done | no | Builds the graph (`--build --save`), `build` profile, run on demand |
 | `caddy` | Planned | 80/443 | HTTPS, serves the PWA, proxies `/api` |
-| `api` | Planned | no | Hono, built from `apps/api` |
+| `api` | Done | `127.0.0.1` only | Hono, built from `apps/api`, see its README |
 | `collector` | From M3 | no | Real-time history |
 
 Planned: downloading the feeds before each build, nightly graph rebuilds and
@@ -73,6 +76,7 @@ All settings are in `.env`, see [`.env.example`](.env.example).
 |---|---|---|
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `spook` | Created on first start only |
 | `POSTGRES_PORT` | `5432` | Host port, change it if a local PostgreSQL already uses 5432 |
+| `API_PORT` | `3000` | Host port of the API |
 | `OTP_VERSION` | `2.10.0` | Image tag of `opentripplanner/opentripplanner` |
 | `OTP_PORT` | `8080` | Host port |
 | `OTP_DATA_DIR` | `./otp/data` | Feeds, OSM extract, OTP config and `graph.obj` |

@@ -4,7 +4,73 @@ The Spook API, built with Hono on Node.js. It sits between the PWA and
 OpenTripPlanner: it applies exclusions, adds real-time status, scores and
 reports, and stores community data.
 
-Not started yet, planned for [M0](../../docs/backlog/m0-foundations.md).
 See [ADR-0005](../../docs/adr/0005-api-framework-hono.md),
 [ADR-0006](../../docs/adr/0006-routing-engine-opentripplanner-2.md) and
 [ADR-0007](../../docs/adr/0007-exclusion-strategy.md).
+
+## Running it
+
+Node runs the TypeScript sources directly, there is no build step. Only
+erasable syntax is allowed (no `enum`, no `namespace`), `erasableSyntaxOnly`
+in the tsconfig catches it.
+
+With PostgreSQL and OTP running (see [infra/](../../infra/README.md)):
+
+```sh
+cp .env.example .env   # adjust the ports to match infra/.env
+pnpm dev               # restarts on change
+```
+
+Or in Docker, with the rest of the stack: `docker compose up -d` in `infra/`.
+
+| Variable | Default | Use |
+|---|---|---|
+| `PORT` | `3000` | |
+| `DATABASE_URL` | required | `postgres://user:password@host:port/db` |
+| `OTP_URL` | required | Base URL of OpenTripPlanner, e.g. `http://127.0.0.1:8080` |
+
+## Layout
+
+```
+src/
+├── index.ts      entry point: reads the config, connects, starts the server
+├── app.ts        createApp(): mounts the routes, exports AppType
+├── config.ts     environment variables
+├── routes/       one file per route group, mounted in app.ts
+├── services/     clients for external dependencies (PostgreSQL, OTP)
+└── lib/          shared helpers with no dependency on the rest
+```
+
+Routes get their dependencies from `createApp()`, they don't import
+`services/` themselves. `index.ts` is the only place that wires real services,
+so tests can pass fakes. Tests sit next to the file they test
+(`routes/health.test.ts`).
+
+## Routes
+
+| Route | Answer |
+|---|---|
+| `GET /health` | `200` if PostgreSQL and OTP answer within 2 s, `503` otherwise, with the status of each: `{"status":"ok","checks":{"postgres":"ok","otp":"ok"}}` |
+
+## Typed client
+
+The package exports the type of the app. The front-end uses it with Hono's
+client, so routes, parameters and responses are typed end to end:
+
+```ts
+import { hc } from "hono/client";
+import type { AppType } from "@spook/api";
+
+const api = hc<AppType>("http://127.0.0.1:3000");
+const res = await api.health.$get();
+```
+
+Routes must stay chained, in `createApp` (`.route(...).route(...)`) and in
+each route file (`.get(...).post(...)`),
+otherwise the type loses them.
+
+## Tests
+
+`pnpm test` runs the `*.test.ts` files with Node's test runner. They use
+`app.request()` with fake dependencies, so they need neither PostgreSQL nor
+OTP.

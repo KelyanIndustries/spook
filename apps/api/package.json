@@ -4,13 +4,20 @@
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
+  "exports": {
+    ".": "./src/app.ts"
+  },
   "scripts": {
-    "dev": "node --watch src/index.ts",
+    "dev": "node --env-file-if-exists=.env --watch src/index.ts",
     "start": "node src/index.ts",
+    "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@spook/shared": "workspace:*"
+    "@hono/node-server": "^2.1.11",
+    "@spook/shared": "workspace:*",
+    "hono": "^4.13.23",
+    "postgres": "^4.2.0"
   },
   "devDependencies": {
     "@types/node": "catalog:",

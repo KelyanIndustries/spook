@@ -24,6 +24,34 @@ services:
       timeout: 5s
       retries: 5
 
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-spook}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}@postgres:5432/${POSTGRES_DB:-spook}
+      OTP_URL: http://otp:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      # Local access only. In production Caddy proxies /api to it.
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+    healthcheck:
+      # Checks that the process answers. /health returns 503 when PostgreSQL
+      # or OTP is down, which is not a reason to restart the API.
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(() => process.exit(0), () => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
   # Serves the graph built by otp-builder. Starts only once graph.obj exists.
   otp:
     image: opentripplanner/opentripplanner:${OTP_VERSION:-2.10.0}

@@ -1,4 +1,32 @@
-import { SUPPORTED_LOCALES } from "@spook/shared";
+import { serve } from "@hono/node-server";
+import { createApp } from "./app.ts";
+import { loadConfig } from "./config.ts";
+import { createDb, pingDb } from "./services/db.ts";
+import { pingOtp } from "./services/otp.ts";
 
-// Placeholder until the Hono app is added (M0, ADR-0005).
-console.log(`Spook API placeholder. Locales: ${SUPPORTED_LOCALES.join(", ")}`);
+const config = loadConfig();
+const db = createDb(config.databaseUrl);
+
+const app = createApp({
+  health: {
+    checks: {
+      postgres: () => pingDb(db),
+      otp: (signal) => pingOtp(config.otpUrl, signal),
+    },
+  },
+});
+
+const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
+  console.log(`Spook API listening on port ${info.port}`);
+});
+
+function shutdown(signal: NodeJS.Signals) {
+  console.log(`${signal} received, shutting down`);
+  server.close(async () => {
+    await db.end({ timeout: 5 });
+    process.exit(0);
+  });
+}
+
+process.once("SIGINT", shutdown);
+process.once("SIGTERM", shutdown);

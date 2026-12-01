@@ -1,0 +1,9 @@
+# Keep the build context small: images copy only what they need.
+**/node_modules
+**/.env
+**/.env.*
+!**/.env.example
+**/*.test.ts
+.git
+infra/otp/data
+docs
