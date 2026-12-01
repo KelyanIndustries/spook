@@ -17,9 +17,9 @@ quality reports, design and documentation are all useful.
 ## Contributor License Agreement (CLA)
 
 On your first pull request a bot will ask you to sign the
-[Spook CLA](CLA.md). You keep
-the copyright on your work and grant the project a licence to use it,
-including the right to change the project licence later. See
+[Spook CLA](CLA.md). You keep the copyright on your work and grant the
+project a licence to use it, including the right to change the project
+licence later. See
 [ADR-0002](docs/adr/0002-license-agpl-trademark-cla.md) for why.
 
 ## Development setup
