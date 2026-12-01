@@ -8,9 +8,13 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "test": "node --test \"src/**/*.test.ts\"",
+    "test:coverage": "c8 node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
+    "c8": "^12.0.0",
     "typescript": "catalog:"
   }
 }

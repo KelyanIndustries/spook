@@ -1,4 +1,8 @@
-/** Languages supported by Spook (ADR-0012). */
-export const SUPPORTED_LOCALES = ["fr", "nl", "en"] as const;
-
-export type Locale = (typeof SUPPORTED_LOCALES)[number];
+export {
+  DEFAULT_LOCALE,
+  type Locale,
+  type Messages,
+  matchLocale,
+  messages,
+  SUPPORTED_LOCALES,
+} from "./i18n/index.ts";

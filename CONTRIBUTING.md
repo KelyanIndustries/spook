@@ -106,6 +106,10 @@ The app is available in French, Dutch and English
 ([ADR-0012](docs/adr/0012-i18n-fr-nl-en.md)). Reviews by native Dutch and
 French speakers are very welcome.
 
+Messages are JSON files in `packages/shared/src/i18n/messages/`, one per
+language. When you add a key, add it to the three files: the tests fail
+otherwise.
+
 ## Reporting data problems
 
 If a line, stop or timetable looks wrong, use the "Data issue" template and
