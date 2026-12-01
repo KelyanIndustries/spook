@@ -41,3 +41,6 @@ desktop.ini
 
 # Local tooling
 .claude/settings.local.json
+
+# Photon dump (large, downloaded)
+infra/photon/dump/*.zst

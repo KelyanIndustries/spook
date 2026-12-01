@@ -49,6 +49,21 @@ Without `graph.obj`, the `otp` container exits and keeps restarting.
 The GraphQL API is then at `http://127.0.0.1:8080/otp/gtfs/v1` and the debug
 map at `http://127.0.0.1:8080/`.
 
+Photon, the geocoder for addresses and places
+([ADR-0018](../docs/adr/0018-search-stops-and-places.md)), also needs its
+data first. Download the Belgian dump that GraphHopper publishes every week,
+then import it into the `spook_photon-data` volume:
+
+```sh
+curl -fL -o photon/dump/photon-dump-belgium.jsonl.zst \
+  https://download1.graphhopper.com/public/europe/belgium/photon-dump-belgium-1.0-latest.jsonl.zst
+docker compose run --rm photon-importer   # about 10 minutes
+docker compose up -d photon
+```
+
+The search API is then at `http://127.0.0.1:2322/api?q=Flagey&lang=fr`.
+To update the data, download the dump again and rerun the import.
+
 With the graph built, `docker compose up -d` starts PostgreSQL, OTP and the
 API. `http://127.0.0.1:3000/health` tells whether the API reaches both.
 
@@ -62,6 +77,8 @@ To stop: `docker compose down`. Add `-v` to also delete the database.
 | `otp` | Done | `127.0.0.1` only | OpenTripPlanner, `--load --serve` |
 | `otp-builder` | Done | no | Builds the graph (`--build --save`), `build` profile, run on demand |
 | `caddy` | Planned | 80/443 | HTTPS, serves the PWA, proxies `/api` |
+| `photon` | Done | `127.0.0.1` only | Photon geocoder, serves the `photon-data` volume |
+| `photon-importer` | Done | no | Imports the Photon dump, `build` profile, run on demand |
 | `api` | Done | `127.0.0.1` only | Hono, built from `apps/api`, see its README |
 | `collector` | From M3 | no | Real-time history |
 
@@ -82,6 +99,9 @@ All settings are in `.env`, see [`.env.example`](.env.example).
 | `OTP_DATA_DIR` | `./otp/data` | Feeds, OSM extract, OTP config and `graph.obj` |
 | `OTP_SERVE_MEMORY` | `6g` | Java heap when serving |
 | `OTP_BUILD_MEMORY` | `10g` | Java heap when building |
+| `PHOTON_PORT` | `2322` | Host port of Photon |
+| `PHOTON_MEMORY` | `1g` | Java heap when serving |
+| `PHOTON_IMPORT_MEMORY` | `4g` | Java heap when importing |
 
 ## Measurements
 
@@ -117,3 +137,4 @@ What this means for the VPS:
   elsewhere (temporary machine or GitHub Actions) and copied over. With 16 GB
   it can be built on the VPS at night, if `otp` is stopped meanwhile or the
   build heap is lowered. A build with a smaller heap (8g) is still to try.
+

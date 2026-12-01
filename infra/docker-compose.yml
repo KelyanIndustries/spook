@@ -86,5 +86,47 @@ services:
     volumes:
       - ${OTP_DATA_DIR:-./otp/data}:/var/opentripplanner
 
+  # Photon geocoder for addresses and places (ADR-0018). Serves the index
+  # built by photon-importer. Only the API talks to it.
+  photon:
+    build: ./photon
+    image: spook-photon
+    restart: unless-stopped
+    command:
+      [
+        "sh",
+        "-c",
+        "exec java $$JAVA_OPTS -jar /opt/photon/photon.jar serve -data-dir /data -listen-ip 0.0.0.0",
+      ]
+    environment:
+      JAVA_OPTS: -Xmx${PHOTON_MEMORY:-1g}
+    volumes:
+      - photon-data:/data
+    ports:
+      # Local access only. In production only the API talks to Photon.
+      - "127.0.0.1:${PHOTON_PORT:-2322}:2322"
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:2322/status"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 2m
+
+  # Imports the Belgian dump from infra/photon/dump into the photon-data
+  # volume. Not started by `up`. Run it with:
+  #   docker compose run --rm photon-importer
+  photon-importer:
+    build: ./photon
+    image: spook-photon
+    profiles: ["build"]
+    command: ["sh", "/import.sh"]
+    environment:
+      JAVA_OPTS: -Xmx${PHOTON_IMPORT_MEMORY:-4g}
+    volumes:
+      - photon-data:/data
+      - ./photon/dump:/dump:ro
+      - ./photon/import.sh:/import.sh:ro
+
 volumes:
   postgres-data:
+  photon-data:
