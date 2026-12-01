@@ -32,7 +32,7 @@ Chosen option: PostgreSQL, with the official Docker image.
 * PostGIS will be added when the first geographic query appears.
 * The observations table will be partitioned by month, with a retention limit
   on raw data. TimescaleDB only if plain partitioning isn't enough.
-* Migrations are versioned in the repository. The tool is chosen in M0.
+* Migrations are versioned in the repository, with Drizzle (ADR-0019).
 
 ### Consequences
 
