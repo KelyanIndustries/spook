@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-01
 deciders: KelyanIndustries
 ---
@@ -34,7 +34,7 @@ answers these searches?
 * A commercial geocoder (Google, Mapbox, MapTiler...)
 * BeSt Address (the Belgian address register) in PostgreSQL
 
-## Decision Outcome (proposed)
+## Decision Outcome
 
 Chosen option: "own stop index in PostgreSQL, plus self-hosted Photon",
 behind one `GET /search` route of the Spook API.
@@ -77,6 +77,21 @@ extract and writes down in `infra/README.md`:
 
 The ADR becomes Accepted if Photon fits next to OTP on an 8 GB VPS, or on
 the next size up.
+
+### Spike results (2026-12-01)
+
+Measured with Photon 1.3.0 and the Belgian dump of 2026-11-29, details in
+`infra/README.md`:
+
+* Import: about 10 minutes, 3.8 GB of memory at peak, 2 GB on disk.
+* Serving: about 430 MB with a 1g heap, so it fits next to OTP on an 8 GB
+  VPS. Searches answer in 15 to 60 ms.
+* Addresses with a number and places are found in French and Dutch. Station
+  names follow the language. Typos in one word are handled.
+* The API has to filter the noise: OSM bus stops and platforms (our stop
+  index covers them), and small amenities or shops named after a place.
+* English names are rare in OSM ("Brussels South" finds nothing), so the
+  stop index matters for English users.
 
 ## Pros and Cons of the Options
 

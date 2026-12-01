@@ -50,4 +50,4 @@ Statuses: `Proposed`, `Accepted`, `Rejected`, `Deprecated`,
 | [0015](0015-open-data-sources-and-attribution.md) | Open data sources and attribution | Accepted |
 | [0016](0016-user-accounts-and-privacy.md) | User accounts and privacy | Proposed |
 | [0017](0017-linting-and-formatting-biome.md) | Linting and formatting: Biome | Accepted |
-| [0018](0018-search-stops-and-places.md) | Search for stops and places: own stop index and Photon | Proposed |
+| [0018](0018-search-stops-and-places.md) | Search for stops and places: own stop index and Photon | Accepted |
