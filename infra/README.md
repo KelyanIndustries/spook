@@ -49,6 +49,21 @@ Without `graph.obj`, the `otp` container exits and keeps restarting.
 The GraphQL API is then at `http://127.0.0.1:8080/otp/gtfs/v1` and the debug
 map at `http://127.0.0.1:8080/`.
 
+Photon, the geocoder for addresses and places
+([ADR-0018](../docs/adr/0018-search-stops-and-places.md)), also needs its
+data first. Download the Belgian dump that GraphHopper publishes every week,
+then import it into the `spook_photon-data` volume:
+
+```sh
+curl -fL -o photon/dump/photon-dump-belgium.jsonl.zst \
+  https://download1.graphhopper.com/public/europe/belgium/photon-dump-belgium-1.0-latest.jsonl.zst
+docker compose run --rm photon-importer   # about 10 minutes
+docker compose up -d photon
+```
+
+The search API is then at `http://127.0.0.1:2322/api?q=Flagey&lang=fr`.
+To update the data, download the dump again and rerun the import.
+
 With the graph built, `docker compose up -d` starts PostgreSQL, OTP and the
 API. `http://127.0.0.1:3000/health` tells whether the API reaches both.
 
@@ -62,6 +77,8 @@ To stop: `docker compose down`. Add `-v` to also delete the database.
 | `otp` | Done | `127.0.0.1` only | OpenTripPlanner, `--load --serve` |
 | `otp-builder` | Done | no | Builds the graph (`--build --save`), `build` profile, run on demand |
 | `caddy` | Planned | 80/443 | HTTPS, serves the PWA, proxies `/api` |
+| `photon` | Done | `127.0.0.1` only | Photon geocoder, serves the `photon-data` volume |
+| `photon-importer` | Done | no | Imports the Photon dump, `build` profile, run on demand |
 | `api` | Done | `127.0.0.1` only | Hono, built from `apps/api`, see its README |
 | `collector` | From M3 | no | Real-time history |
 
@@ -82,6 +99,9 @@ All settings are in `.env`, see [`.env.example`](.env.example).
 | `OTP_DATA_DIR` | `./otp/data` | Feeds, OSM extract, OTP config and `graph.obj` |
 | `OTP_SERVE_MEMORY` | `6g` | Java heap when serving |
 | `OTP_BUILD_MEMORY` | `10g` | Java heap when building |
+| `PHOTON_PORT` | `2322` | Host port of Photon |
+| `PHOTON_MEMORY` | `1g` | Java heap when serving |
+| `PHOTON_IMPORT_MEMORY` | `4g` | Java heap when importing |
 
 ## Measurements
 
@@ -117,3 +137,35 @@ What this means for the VPS:
   elsewhere (temporary machine or GitHub Actions) and copied over. With 16 GB
   it can be built on the VPS at night, if `otp` is stopped meanwhile or the
   build heap is lowered. A build with a smaller heap (8g) is still to try.
+
+### Photon
+
+Measured on 2026-12-01 with Photon 1.3.0, same machine, with the Belgian
+dump of 2026-11-29 (455 MB compressed) and the languages fr, nl, en and de.
+
+| Photon | Value |
+|---|---|
+| Import | 9 min 44 s, 5,041,139 documents, heap 4g |
+| Peak memory (import) | 3.8 GB |
+| Index on disk | 2.0 GB |
+| Startup | 7 s |
+| Container memory after searches, heap 1g or 2g | about 430 MB |
+| Search, first request | 0.35 s |
+| Search, following requests | 15 to 60 ms |
+
+Test searches, with `lang` set to the language of the query:
+
+- Addresses with a number are found in Brussels (FR and NL names), Antwerp,
+  Ghent and Namur.
+- Places are found: Atomium, Grand-Place, CHU de Liège, UZ Leuven, ULB.
+- Stations follow the language: "Bruxelles-Midi" in French, "Brussel-Zuid"
+  in Dutch. "Brussels South" finds nothing useful, OSM has no English name.
+- Typos in one word work ("antwerpn", "Flage"). A whole address with typos
+  ("rue haut bruxel") gives poor results.
+- Results include a lot of noise to filter in the API: bus stops and
+  platforms (our stop index covers them), car sharing, pharmacies or shops
+  named after a place.
+
+What this means for the VPS: serving Photon adds about 0.5 GB next to OTP
+and 2 GB of disk. The import needs about 4 GB, so like the OTP graph it can
+run on the VPS only while there is room, or elsewhere.
