@@ -277,6 +277,12 @@ importers:
 
   packages/shared:
     devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.4
+      c8:
+        specifier: ^12.0.0
+        version: 12.0.0
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
