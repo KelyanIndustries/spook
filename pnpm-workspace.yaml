@@ -1,0 +1,8 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Versions shared by several packages. Use "catalog:" as the version.
+catalog:
+  "@types/node": ^24.0.0
+  typescript: ^7.0.2
