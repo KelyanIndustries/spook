@@ -22,9 +22,22 @@ PostgreSQL is then reachable on `127.0.0.1:5432` (or `POSTGRES_PORT`), with
 the database, user and password from `.env`. Data is kept in the
 `spook_postgres-data` volume.
 
-OTP needs a graph before it can start. Put the GTFS feeds (file names
-containing `gtfs`, ending in `.zip`) and the OSM extract (`.pbf`) in
-`otp/data/`, then:
+OTP needs a graph before it can start. [`otp/data/build-config.json`](otp/data/build-config.json)
+lists the input files and gives each feed a stable id (`sncb`, `tec`, `stib`,
+`delijn`). Download them into `otp/data/`:
+
+```sh
+cd otp/data
+B=https://api-management-discovery-production.azure-api.net/api/gtfs/feed
+for op in nmbssncb tec stibmivb delijn; do
+  curl -fL -o "$op-gtfs.zip" "$B/$op/static"
+done
+curl -fL -o belgium.osm.pbf https://download.openstreetmap.fr/extracts/europe/belgium.osm.pbf
+cd ../..
+```
+
+The OSM extract comes from the OpenStreetMap France mirror, much faster than
+Geofabrik (about 50 MB/s against 0.5 MB/s on 2026-12-01). Then:
 
 ```sh
 docker compose run --rm otp-builder   # writes otp/data/graph.obj
@@ -68,10 +81,35 @@ All settings are in `.env`, see [`.env.example`](.env.example).
 
 ## Measurements
 
-| Graph | Build | Serving memory |
-|---|---|---|
-| STIB GTFS only, no OSM (test, 2026-12-01) | 13 s, `graph.obj` 21 MB | ~540 MB |
-| Belgium (4 GTFS + OSM) | To measure | To measure |
+Measured on 2026-12-01 with OTP 2.10.0, on Docker Desktop (Windows, 12 CPUs,
+15.6 GB given to Docker). Input: the four GTFS feeds (about 300 MB) and the
+OSM France extract of Belgium (827 MB).
 
-Still to measure in M0: graph build time and peak memory for Belgium, OTP
-memory use and response time when serving, and the VPS size this requires.
+| Graph | Build | Peak memory (build) | `graph.obj` |
+|---|---|---|---|
+| STIB GTFS only, no OSM (test) | 13 s | not measured | 21 MB |
+| Belgium | 8 min 36 s, heap 12g | 9.7 GB | 910 MB |
+
+The Belgian graph has 69,197 stops and 29,341 patterns. The build logs 38
+errors, all from `InterlineProcessor` (SNCB blocks whose trip times are not
+increasing). OTP skips those stay-seated transfers, the rest of the graph is
+fine.
+
+| Serving the Belgian graph | Heap 6g | Heap 4g |
+|---|---|---|
+| Startup (graph load) | 69 s | 66 s |
+| Container memory after a few requests | 4.8 GB | 4.3 GB |
+| `planConnection`, first request | 1.9 s | 1.5 s |
+| `planConnection`, following requests | 0.2 to 0.5 s | 0.25 to 0.4 s |
+
+Trips checked, all with sensible results: Brussels Grand-Place to
+Liège-Guillemins (SNCB), Ghent to Charleroi (De Lijn tram then SNCB), Flagey
+to Vanderkindere (STIB bus), Namur to Bastogne (SNCB then TEC bus).
+
+What this means for the VPS:
+
+- Serving fits in 8 GB with a 4g heap, next to PostgreSQL, the API and Caddy.
+- Building needs about 10 GB. On an 8 GB VPS the graph has to be built
+  elsewhere (temporary machine or GitHub Actions) and copied over. With 16 GB
+  it can be built on the VPS at night, if `otp` is stopped meanwhile or the
+  build heap is lowered. A build with a smaller heap (8g) is still to try.

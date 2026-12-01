@@ -1,0 +1,29 @@
+{
+  "transitFeeds": [
+    {
+      "type": "gtfs",
+      "feedId": "sncb",
+      "source": "file:///var/opentripplanner/nmbssncb-gtfs.zip"
+    },
+    {
+      "type": "gtfs",
+      "feedId": "tec",
+      "source": "file:///var/opentripplanner/tec-gtfs.zip"
+    },
+    {
+      "type": "gtfs",
+      "feedId": "stib",
+      "source": "file:///var/opentripplanner/stibmivb-gtfs.zip"
+    },
+    {
+      "type": "gtfs",
+      "feedId": "delijn",
+      "source": "file:///var/opentripplanner/delijn-gtfs.zip"
+    }
+  ],
+  "osm": [
+    {
+      "source": "file:///var/opentripplanner/belgium.osm.pbf"
+    }
+  ]
+}
