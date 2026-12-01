@@ -1,0 +1,43 @@
+name: PR title
+
+# The PR title becomes the squash commit message (ADR-0014).
+# pull_request_target lets the check run on PRs from forks. It never checks
+# out the PR code, it only reads the title.
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  conventional-commits:
+    name: Conventional Commits
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          # Keep in sync with CONTRIBUTING.md.
+          types: |
+            feat
+            fix
+            docs
+            refactor
+            perf
+            test
+            build
+            ci
+            chore
+          scopes: |
+            web
+            api
+            shared
+            infra
+            otp
+            i18n
+            adr
+            github
+          requireScope: false
