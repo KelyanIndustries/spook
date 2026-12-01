@@ -28,6 +28,7 @@ Or in Docker, with the rest of the stack: `docker compose up -d` in `infra/`.
 | `PORT` | `3000` | |
 | `DATABASE_URL` | required | `postgres://user:password@host:port/db` |
 | `OTP_URL` | required | Base URL of OpenTripPlanner, e.g. `http://127.0.0.1:8080` |
+| `CORS_ORIGINS` | empty | Browser origins allowed to call the API, comma-separated, e.g. `http://localhost:8081`. Only needed when the web app runs on another origin, as in dev |
 
 ## Layout
 

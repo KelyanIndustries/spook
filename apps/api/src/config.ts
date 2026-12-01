@@ -2,6 +2,7 @@ export interface Config {
   port: number;
   databaseUrl: string;
   otpUrl: string;
+  corsOrigins: string[];
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -13,6 +14,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     port,
     databaseUrl: required(env, "DATABASE_URL"),
     otpUrl: required(env, "OTP_URL"),
+    corsOrigins: list(env.CORS_ORIGINS),
   };
 }
 
@@ -22,4 +24,12 @@ function required(env: NodeJS.ProcessEnv, name: string): string {
     throw new Error(`Missing environment variable ${name}`);
   }
   return value;
+}
+
+/** Comma-separated list, empty entries dropped. */
+function list(value: string | undefined): string[] {
+  return (value ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter((item) => item !== "");
 }

@@ -17,7 +17,7 @@
   "dependencies": {
     "@hono/node-server": "^2.1.11",
     "@spook/shared": "workspace:*",
-    "hono": "^4.13.23",
+    "hono": "catalog:",
     "postgres": "^4.2.0"
   },
   "devDependencies": {

@@ -1,5 +1,11 @@
 {
   "home": {
     "tagline": "Les transports en commun en Belgique, sans les trajets auxquels vous ne faites plus confiance"
+  },
+  "status": {
+    "checking": "Vérification du service…",
+    "ok": "Service disponible",
+    "degraded": "Service partiellement indisponible",
+    "offline": "Service injoignable"
   }
 }

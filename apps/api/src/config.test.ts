@@ -16,6 +16,21 @@ describe("loadConfig", () => {
     assert.throws(() => loadConfig({ OTP_URL: env.OTP_URL }), /DATABASE_URL/);
   });
 
+  it("reads CORS origins as a comma-separated list", () => {
+    const config = loadConfig({
+      ...env,
+      CORS_ORIGINS: "http://localhost:8081, http://localhost:4173,",
+    });
+    assert.deepEqual(config.corsOrigins, [
+      "http://localhost:8081",
+      "http://localhost:4173",
+    ]);
+  });
+
+  it("allows no CORS origin by default", () => {
+    assert.deepEqual(loadConfig(env).corsOrigins, []);
+  });
+
   it("rejects an invalid port", () => {
     assert.throws(() => loadConfig({ ...env, PORT: "abc" }), /PORT/);
   });

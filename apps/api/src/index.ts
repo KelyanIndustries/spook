@@ -8,6 +8,7 @@ const config = loadConfig();
 const db = createDb(config.databaseUrl);
 
 const app = createApp({
+  corsOrigins: config.corsOrigins,
   health: {
     checks: {
       postgres: () => pingDb(db),
