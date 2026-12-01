@@ -138,3 +138,34 @@ What this means for the VPS:
   it can be built on the VPS at night, if `otp` is stopped meanwhile or the
   build heap is lowered. A build with a smaller heap (8g) is still to try.
 
+### Photon
+
+Measured on 2026-12-01 with Photon 1.3.0, same machine, with the Belgian
+dump of 2026-11-29 (455 MB compressed) and the languages fr, nl, en and de.
+
+| Photon | Value |
+|---|---|
+| Import | 9 min 44 s, 5,041,139 documents, heap 4g |
+| Peak memory (import) | 3.8 GB |
+| Index on disk | 2.0 GB |
+| Startup | 7 s |
+| Container memory after searches, heap 1g or 2g | about 430 MB |
+| Search, first request | 0.35 s |
+| Search, following requests | 15 to 60 ms |
+
+Test searches, with `lang` set to the language of the query:
+
+- Addresses with a number are found in Brussels (FR and NL names), Antwerp,
+  Ghent and Namur.
+- Places are found: Atomium, Grand-Place, CHU de Liège, UZ Leuven, ULB.
+- Stations follow the language: "Bruxelles-Midi" in French, "Brussel-Zuid"
+  in Dutch. "Brussels South" finds nothing useful, OSM has no English name.
+- Typos in one word work ("antwerpn", "Flage"). A whole address with typos
+  ("rue haut bruxel") gives poor results.
+- Results include a lot of noise to filter in the API: bus stops and
+  platforms (our stop index covers them), car sharing, pharmacies or shops
+  named after a place.
+
+What this means for the VPS: serving Photon adds about 0.5 GB next to OTP
+and 2 GB of disk. The import needs about 4 GB, so like the OTP graph it can
+run on the VPS only while there is room, or elsewhere.
