@@ -70,6 +70,23 @@ Routes must stay chained, in `createApp` (`.route(...).route(...)`) and in
 each route file (`.get(...).post(...)`),
 otherwise the type loses them.
 
+## Database
+
+The schema is in [`src/db/schema.ts`](src/db/schema.ts), written with
+Drizzle ([ADR-0019](../../docs/adr/0019-database-access-drizzle.md)).
+
+- `pnpm db:generate` writes a SQL migration into [`drizzle/`](drizzle/)
+  after a schema change. Commit it with the change.
+- For what Drizzle can't express (extensions, functions), write a custom
+  migration: `pnpm db:generate --custom --name <name>`.
+- `pnpm db:migrate` applies the migrations to `DATABASE_URL`. In the
+  docker-compose stack, the `migrate` service does it before the API
+  starts.
+
+| Table | Content |
+|---|---|
+| `stops` | Stop index for the search box, one row per station ([ADR-0018](../../docs/adr/0018-search-stops-and-places.md)) |
+
 ## Tests
 
 `pnpm test` runs the `*.test.ts` files with Node's test runner. They use
@@ -79,6 +96,7 @@ OTP.
 `pnpm test:coverage` runs them with [c8](https://github.com/bcoe/c8) and
 prints coverage per file. It fails under 80% of lines or branches, see
 [`.c8rc.json`](.c8rc.json). Files without any test count as 0%, except
-`src/index.ts`, which only wires the app and is checked by running the stack.
+`src/index.ts` and `src/db/migrate.ts`, which only wire things together and
+are checked by running the stack.
 The "Test coverage" job runs it on every pull request and shows the table in
 the run summary.

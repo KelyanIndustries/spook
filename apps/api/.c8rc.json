@@ -2,7 +2,7 @@
   "all": true,
   "src": ["src"],
   "include": ["src/**/*.ts"],
-  "exclude": ["src/**/*.test.ts", "src/index.ts"],
+  "exclude": ["src/**/*.test.ts", "src/index.ts", "src/db/migrate.ts"],
   "reporter": ["text"],
   "check-coverage": true,
   "lines": 80,

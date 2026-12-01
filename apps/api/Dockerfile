@@ -18,6 +18,7 @@ RUN pnpm install --frozen-lockfile --prod --filter "@spook/api..."
 
 COPY packages/shared/src packages/shared/src
 COPY apps/api/src apps/api/src
+COPY apps/api/drizzle apps/api/drizzle
 
 ENV NODE_ENV=production
 ENV PORT=3000

@@ -51,3 +51,4 @@ Statuses: `Proposed`, `Accepted`, `Rejected`, `Deprecated`,
 | [0016](0016-user-accounts-and-privacy.md) | User accounts and privacy | Proposed |
 | [0017](0017-linting-and-formatting-biome.md) | Linting and formatting: Biome | Accepted |
 | [0018](0018-search-stops-and-places.md) | Search for stops and places: own stop index and Photon | Accepted |
+| [0019](0019-database-access-drizzle.md) | Database access and migrations: Drizzle ORM | Accepted |

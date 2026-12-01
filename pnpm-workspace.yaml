@@ -7,3 +7,9 @@ catalog:
   "@types/node": ^24.0.0
   hono: ^4.13.23
   typescript: ^7.0.2
+
+# Install scripts of dependencies are blocked unless listed here.
+# esbuild (from drizzle-kit) only checks its binary, which pnpm already
+# installs through @esbuild/<platform>, so its script is not needed.
+allowBuilds:
+  esbuild: false
