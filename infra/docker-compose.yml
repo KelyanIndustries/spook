@@ -24,18 +24,33 @@ services:
       timeout: 5s
       retries: 5
 
+  # Applies the database migrations (ADR-0019), then exits. The API waits
+  # for it.
+  migrate:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    image: spook-api
+    command: ["node", "apps/api/src/db/migrate.ts"]
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-spook}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}@postgres:5432/${POSTGRES_DB:-spook}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   api:
     build:
       context: ..
       dockerfile: apps/api/Dockerfile
+    image: spook-api
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-spook}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}@postgres:5432/${POSTGRES_DB:-spook}
       OTP_URL: http://otp:8080
       CORS_ORIGINS: ${CORS_ORIGINS:-}
     depends_on:
-      postgres:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     ports:
       # Local access only. In production Caddy proxies /api to it.
       - "127.0.0.1:${API_PORT:-3000}:3000"

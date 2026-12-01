@@ -79,6 +79,7 @@ To stop: `docker compose down`. Add `-v` to also delete the database.
 | `caddy` | Planned | 80/443 | HTTPS, serves the PWA, proxies `/api` |
 | `photon` | Done | `127.0.0.1` only | Photon geocoder, serves the `photon-data` volume |
 | `photon-importer` | Done | no | Imports the Photon dump, `build` profile, run on demand |
+| `migrate` | Done | no | Applies the database migrations, then exits. The API waits for it |
 | `api` | Done | `127.0.0.1` only | Hono, built from `apps/api`, see its README |
 | `collector` | From M3 | no | Real-time history |
 

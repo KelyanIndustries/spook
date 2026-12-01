@@ -12,17 +12,21 @@
     "start": "node src/index.ts",
     "test": "node --test \"src/**/*.test.ts\"",
     "test:coverage": "c8 node --test \"src/**/*.test.ts\"",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env src/db/migrate.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
     "@spook/shared": "workspace:*",
+    "drizzle-orm": "^0.45.4",
     "hono": "catalog:",
     "postgres": "^4.2.0"
   },
   "devDependencies": {
     "@types/node": "catalog:",
     "c8": "^12.0.0",
+    "drizzle-kit": "^0.31.11",
     "typescript": "catalog:"
   }
 }
