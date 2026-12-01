@@ -2,7 +2,27 @@
 
 The Spook PWA: Expo, Expo Router and TypeScript.
 
-Not started yet, planned for [M1](../../docs/backlog/m1-journey-planning.md).
 See [ADR-0004](../../docs/adr/0004-frontend-expo-router-pwa-first.md),
 [ADR-0012](../../docs/adr/0012-i18n-fr-nl-en.md) and
 [ADR-0016](../../docs/adr/0016-user-accounts-and-privacy.md).
+
+## Run it
+
+```sh
+pnpm --filter @spook/web dev      # dev server, opens the web version
+pnpm --filter @spook/web build    # static web build in dist/
+npx serve apps/web/dist -s        # serve the build, as a SPA
+```
+
+The service worker only runs on `localhost` or over HTTPS.
+
+## Map
+
+`src/components/map/MapView` has two versions behind the same props:
+
+- `MapView.web.tsx` uses maplibre-gl. Its worker file is copied to
+  `public/` by `scripts/copy-maplibre-worker.mjs` before `dev` and `build`.
+- `MapView.tsx` uses @maplibre/maplibre-react-native. It needs a
+  development build, it does not run in Expo Go.
+
+Tiles come from [OpenFreeMap](https://openfreemap.org), no API key needed.

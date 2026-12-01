@@ -59,6 +59,42 @@ later ADR.
 M1 spike: the Expo web build installs as a PWA and MapLibre draws a route on
 web and on Android.
 
+### Spike results (2026-12-01)
+
+Tested with Expo SDK 58, Expo Router 58, React Native 0.88, maplibre-gl 6.20
+and @maplibre/maplibre-react-native 11.5.
+
+Confirmed:
+
+* Expo works in the pnpm workspace with no special config.
+* On web, maplibre-gl draws a GeoJSON route on OpenFreeMap vector tiles
+  (no API key), with zoom and pan, in Firefox on desktop.
+* One `MapView` component with `MapView.web.tsx` (maplibre-gl) and
+  `MapView.tsx` (maplibre-react-native) behind the same props works: Metro
+  picks the right file and both typecheck.
+
+Things to know:
+
+* Web output is `single` (a SPA) with a custom `public/index.html` for the
+  manifest, icons and service worker registration. With `static` output, a
+  `+html.tsx` file stopped Expo from adding the bundle scripts to the page
+  (blank page). Static rendering brings nothing to a map app.
+* maplibre-gl 6 loads its worker from a separate `maplibre-gl-worker.mjs`
+  that Metro does not bundle. A script copies it to `public/` before `dev`
+  and `build`, and the app sets it with `setWorkerUrl`.
+* maplibre-gl 6 needs WebGL2. Without it the page stays blank, so the app
+  will need a fallback message.
+* The web bundle is about 600 KB gzipped, half React Native Web and half
+  maplibre-gl. Loading the map lazily is a later optimisation.
+
+Not yet confirmed:
+
+* Installing the PWA on iOS: it needs HTTPS, so it will be checked on the
+  first deployment to the VPS.
+* MapLibre on Android: `@maplibre/maplibre-react-native` is not in Expo Go
+  and needs a development build. The native component is written but not
+  run. It will be checked when EAS builds start.
+
 ## Pros and Cons of the Options
 
 ### Next.js or Vite + React, Capacitor later
