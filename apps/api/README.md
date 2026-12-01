@@ -74,3 +74,10 @@ otherwise the type loses them.
 `pnpm test` runs the `*.test.ts` files with Node's test runner. They use
 `app.request()` with fake dependencies, so they need neither PostgreSQL nor
 OTP.
+
+`pnpm test:coverage` runs them with [c8](https://github.com/bcoe/c8) and
+prints coverage per file. It fails under 80% of lines or branches, see
+[`.c8rc.json`](.c8rc.json). Files without any test count as 0%, except
+`src/index.ts`, which only wires the app and is checked by running the stack.
+The "Test coverage" job runs it on every pull request and shows the table in
+the run summary.
