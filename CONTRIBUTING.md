@@ -35,11 +35,37 @@ We use trunk-based development
 
 1. Fork the repository and create a short-lived branch from `main`, for
    example `feat/exclude-stop`, `fix/otp-timeout`, `docs/adr-0017`.
-2. Keep pull requests small and focused on one thing.
+2. Keep pull requests small and focused on one thing. See
+   [Pull request size](#pull-request-size).
 3. Fill in the pull request template and link the issue it closes.
 4. CI has to pass, and one maintainer review is required.
 5. Pull requests are squash-merged. The PR title becomes the commit message,
    so it has to follow Conventional Commits.
+
+## Pull request size
+
+Pull requests over 400 changed lines (added plus deleted) are refused: the
+"PR size" check fails and the PR can't be merged. `pnpm-lock.yaml` and
+Markdown files are not counted. Split big changes into several PRs that each
+make sense on their own.
+
+The only exception is a security update, when a maintainer adds the
+`security` label. Even then, a security fix that introduces new bugs is
+refused like any other PR.
+
+## Using AI tools
+
+AI tools are allowed, with these rules:
+
+- Say so: tick "This PR contains AI-generated code" in the pull request
+  template.
+- You answer for every line. You have read and understood the code, and you
+  can explain it in review. "The AI wrote it" is not an answer.
+- AI-generated code comes with tests, and the coverage check applies as for
+  any other code.
+
+The size limit applies the same way: generating more code does not make a
+bigger PR acceptable.
 
 ## Commit messages
 

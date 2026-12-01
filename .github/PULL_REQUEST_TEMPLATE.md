@@ -21,3 +21,4 @@ Closes #
 - [ ] Docs updated (README, ADR, `docs/`) if behaviour or architecture changed
 - [ ] User-facing text added in FR, NL and EN (or marked for translation)
 - [ ] No secrets, API keys or personal data committed
+- [ ] This PR contains AI-generated code (see CONTRIBUTING.md, "Using AI tools")

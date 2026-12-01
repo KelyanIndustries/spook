@@ -1,0 +1,52 @@
+name: PR size
+
+# Pull requests over MAX_LINES changed lines are refused (CONTRIBUTING.md).
+# The lockfile and Markdown files are not counted. A maintainer can lift the
+# limit for a security update with the "security" label.
+# pull_request_target lets the check run on PRs from forks and re-run when a
+# label changes. It never checks out the PR code, it only reads the file list.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+
+permissions:
+  pull-requests: read
+
+concurrency:
+  group: pr-size-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  size:
+    name: PR size
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Count changed lines
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SECURITY: ${{ contains(github.event.pull_request.labels.*.name, 'security') }}
+          MAX_LINES: 400
+        run: |
+          total=$(gh api --paginate "repos/$REPO/pulls/$PR/files" \
+            --jq '.[]
+              | select(.filename != "pnpm-lock.yaml")
+              | select(.filename | endswith(".md") | not)
+              | .additions + .deletions' \
+            | awk '{ s += $1 } END { print s + 0 }')
+
+          echo "Changed lines (without lockfile and Markdown): $total, limit $MAX_LINES."
+          echo "**PR size:** $total changed lines, limit $MAX_LINES." >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$total" -le "$MAX_LINES" ]; then
+            exit 0
+          fi
+          if [ "$SECURITY" = "true" ]; then
+            echo "Over the limit, allowed by the security label."
+            exit 0
+          fi
+          echo "::error::This PR changes $total lines, the limit is $MAX_LINES. Split it into smaller PRs, see CONTRIBUTING.md."
+          exit 1
