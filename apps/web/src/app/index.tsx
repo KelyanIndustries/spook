@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import { MapView } from "@/components/map/MapView";
 import { SAMPLE_ROUTE } from "@/components/map/sample-route";
+import { ServiceStatus } from "@/components/ServiceStatus";
 
 export default function Home() {
   const { t } = useTranslation();
@@ -12,6 +13,7 @@ export default function Home() {
       <View style={styles.header}>
         <Text style={styles.title}>Spook</Text>
         <Text style={styles.tagline}>{t("home.tagline")}</Text>
+        <ServiceStatus />
       </View>
     </View>
   );

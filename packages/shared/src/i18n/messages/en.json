@@ -1,5 +1,11 @@
 {
   "home": {
     "tagline": "Public transport in Belgium, without the trips you no longer trust"
+  },
+  "status": {
+    "checking": "Checking the service…",
+    "ok": "Service available",
+    "degraded": "Service partly unavailable",
+    "offline": "Service unreachable"
   }
 }

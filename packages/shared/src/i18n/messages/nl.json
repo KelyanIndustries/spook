@@ -1,5 +1,11 @@
 {
   "home": {
     "tagline": "Openbaar vervoer in België, zonder de ritten die je niet meer vertrouwt"
+  },
+  "status": {
+    "checking": "Dienst wordt gecontroleerd…",
+    "ok": "Dienst beschikbaar",
+    "degraded": "Dienst gedeeltelijk niet beschikbaar",
+    "offline": "Dienst niet bereikbaar"
   }
 }

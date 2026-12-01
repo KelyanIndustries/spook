@@ -26,3 +26,12 @@ The service worker only runs on `localhost` or over HTTPS.
   development build, it does not run in Expo Go.
 
 Tiles come from [OpenFreeMap](https://openfreemap.org), no API key needed.
+
+## API
+
+`src/api/client.ts` is Hono's typed client: routes and responses come from
+the type exported by `apps/api` ([ADR-0005](../../docs/adr/0005-api-framework-hono.md)).
+
+The API URL is `EXPO_PUBLIC_API_URL`, `/api` when unset (production, behind
+Caddy). For dev, copy `.env.example` to `.env`, and add the app origin to
+`CORS_ORIGINS` on the API side. The value is read at build time.
