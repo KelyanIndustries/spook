@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Spook",
+    "slug": "spook",
+    "scheme": "spook",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "be.spook.app"
+    },
+    "ios": {
+      "bundleIdentifier": "be.spook.app"
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
