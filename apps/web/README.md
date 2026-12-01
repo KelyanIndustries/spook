@@ -13,3 +13,16 @@ pnpm --filter @spook/web dev      # dev server, opens the web version
 pnpm --filter @spook/web build    # static web build in dist/
 npx serve apps/web/dist -s        # serve the build, as a SPA
 ```
+
+The service worker only runs on `localhost` or over HTTPS.
+
+## Map
+
+`src/components/map/MapView` has two versions behind the same props:
+
+- `MapView.web.tsx` uses maplibre-gl. Its worker file is copied to
+  `public/` by `scripts/copy-maplibre-worker.mjs` before `dev` and `build`.
+- `MapView.tsx` uses @maplibre/maplibre-react-native. It needs a
+  development build, it does not run in Expo Go.
+
+Tiles come from [OpenFreeMap](https://openfreemap.org), no API key needed.
