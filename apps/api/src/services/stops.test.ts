@@ -48,7 +48,17 @@ describe("searchStops", () => {
     await searchStops(db, "chu liege");
     const sql = calls[0]?.sql ?? "";
     assert.match(sql, /regexp_split_to_table\(q\.q, '\[\^\[:alnum:\]\]\+'\)/);
-    assert.match(sql, /not \(word <% immutable_unaccent\(lower\(name\)\)\)/);
+    assert.match(sql, /word <% immutable_unaccent\(lower\(name\)\)/);
+  });
+
+  it("accepts a word that starts a word of the name, while typing", async () => {
+    const { db, calls } = fakeDb([]);
+    await searchStops(db, "gare du m");
+    const sql = calls[0]?.sql ?? "";
+    assert.match(
+      sql,
+      /immutable_unaccent\(lower\(name\)\) ~ \('\\m' \|\| word\)/,
+    );
   });
 
   it("limits the results", async () => {
