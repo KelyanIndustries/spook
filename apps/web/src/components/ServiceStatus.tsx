@@ -4,28 +4,45 @@ import {
   type ServiceStatus as Status,
   useServiceStatus,
 } from "@/api/use-service-status";
+import { color, space, text } from "@/theme/tokens";
 
 const COLORS: Record<Status, string> = {
-  checking: "#9ca3af",
-  ok: "#16a34a",
-  degraded: "#d97706",
-  offline: "#dc2626",
+  checking: color.inkFaint,
+  ok: color.ok,
+  degraded: color.warning,
+  offline: color.danger,
 };
 
+/** A small pill with a coloured light: is the service up? */
 export function ServiceStatus() {
   const { t } = useTranslation();
   const status = useServiceStatus();
 
   return (
-    <View style={styles.row} accessibilityRole="text">
-      <View style={[styles.dot, { backgroundColor: COLORS[status] }]} />
-      <Text style={styles.label}>{t(`status.${status}`)}</Text>
+    <View
+      style={styles.pill}
+      accessibilityRole="text"
+      accessibilityLiveRegion="polite"
+    >
+      <View style={[styles.light, { backgroundColor: COLORS[status] }]} />
+      <Text style={styles.label} numberOfLines={1}>
+        {t(`status.${status}`)}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", marginTop: 8, gap: 6 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  label: { fontSize: 12, color: "#4b5563" },
+  pill: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexShrink: 1,
+    gap: 6,
+    paddingVertical: space.xs,
+    paddingHorizontal: space.sm + 2,
+    borderRadius: 999,
+    backgroundColor: color.paperAlt,
+  },
+  light: { width: 7, height: 7, borderRadius: 4 },
+  label: { ...text.small, fontSize: 12, color: color.inkMuted, marginTop: 2 },
 });

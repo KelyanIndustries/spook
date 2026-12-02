@@ -5,18 +5,35 @@ import {
   Map as MapLibreMap,
 } from "@maplibre/maplibre-react-native";
 import { StyleSheet } from "react-native";
-import { lineBounds, MAP_STYLE_URL, type MapProps, ROUTE_COLOR } from "./types";
+import {
+  BELGIUM_CENTER,
+  BELGIUM_ZOOM,
+  FOCUS_PAINT,
+  focusPoint,
+  lineBounds,
+  MAP_STYLE_URL,
+  type MapProps,
+  ROUTE_COLOR,
+} from "./types";
 
-export function MapView({ route }: MapProps) {
+export function MapView({ route, focus }: MapProps) {
   return (
     <MapLibreMap style={StyleSheet.absoluteFill} mapStyle={MAP_STYLE_URL}>
-      {route ? (
+      {focus ? (
+        <Camera
+          center={[focus.lon, focus.lat]}
+          zoom={focus.zoom}
+          duration={1200}
+        />
+      ) : route ? (
         <Camera
           bounds={lineBounds(route)}
           padding={{ top: 40, right: 40, bottom: 40, left: 40 }}
         />
       ) : (
-        <Camera initialViewState={{ center: [4.35, 50.85], zoom: 8 }} />
+        <Camera
+          initialViewState={{ center: BELGIUM_CENTER, zoom: BELGIUM_ZOOM }}
+        />
       )}
       {route && (
         <GeoJSONSource id="route" data={route}>
@@ -26,6 +43,11 @@ export function MapView({ route }: MapProps) {
             layout={{ "line-cap": "round", "line-join": "round" }}
             paint={{ "line-color": ROUTE_COLOR, "line-width": 5 }}
           />
+        </GeoJSONSource>
+      )}
+      {focus && (
+        <GeoJSONSource id="focus" data={focusPoint(focus)}>
+          <Layer id="focus" type="circle" paint={FOCUS_PAINT} />
         </GeoJSONSource>
       )}
     </MapLibreMap>

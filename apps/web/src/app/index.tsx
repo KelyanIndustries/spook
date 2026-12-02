@@ -1,36 +1,61 @@
-import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { SearchResult } from "@/api/use-search";
 import { MapView } from "@/components/map/MapView";
-import { SAMPLE_ROUTE } from "@/components/map/sample-route";
-import { ServiceStatus } from "@/components/ServiceStatus";
+import type { MapFocus } from "@/components/map/types";
+import { SearchPanel } from "@/components/search/SearchPanel";
+import { space } from "@/theme/tokens";
+
+/** Closer for an address than for a whole area. */
+const ZOOM: Record<SearchResult["type"], number> = {
+  stop: 16,
+  address: 17,
+  place: 15,
+};
+
+/** Above this width, the panel floats on the left instead of the top. */
+const WIDE = 720;
 
 export default function Home() {
-  const { t } = useTranslation();
+  const { width } = useWindowDimensions();
+  const [focus, setFocus] = useState<MapFocus>();
+  const wide = width >= WIDE;
 
   return (
     <View style={styles.screen}>
-      <MapView route={SAMPLE_ROUTE} />
-      <View style={styles.header}>
-        <Text style={styles.title}>Spook</Text>
-        <Text style={styles.tagline}>{t("home.tagline")}</Text>
-        <ServiceStatus />
-      </View>
+      <MapView focus={focus} />
+      <SafeAreaView
+        style={[styles.overlay, wide && styles.overlayWide]}
+        edges={["top", "left", "right"]}
+        pointerEvents="box-none"
+      >
+        <SearchPanel
+          onSelect={(result) =>
+            setFocus({
+              lat: result.lat,
+              lon: result.lon,
+              zoom: ZOOM[result.type],
+            })
+          }
+        />
+      </SafeAreaView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: {
+  overlay: {
     position: "absolute",
-    top: 12,
-    left: 12,
-    right: 56,
-    maxWidth: 420,
-    padding: 12,
-    borderRadius: 8,
-    backgroundColor: "rgba(255, 255, 255, 0.92)",
+    top: 0,
+    left: 0,
+    right: 0,
+    padding: space.md,
   },
-  title: { fontSize: 20, fontWeight: "700", color: "#6d28d9" },
-  tagline: { marginTop: 2, fontSize: 14, color: "#1f2937" },
+  overlayWide: {
+    right: undefined,
+    width: 420 + space.xl * 2,
+    padding: space.xl,
+  },
 });
