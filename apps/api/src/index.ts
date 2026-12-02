@@ -3,6 +3,7 @@ import { createApp } from "./app.ts";
 import { loadConfig } from "./config.ts";
 import { createDb, pingDb } from "./services/db.ts";
 import { pingOtp } from "./services/otp.ts";
+import { searchStops } from "./services/stops.ts";
 
 const config = loadConfig();
 const db = createDb(config.databaseUrl);
@@ -14,6 +15,9 @@ const app = createApp({
       postgres: () => pingDb(db),
       otp: (signal) => pingOtp(config.otpUrl, signal),
     },
+  },
+  search: {
+    searchStops: (query) => searchStops(db, query),
   },
 });
 
