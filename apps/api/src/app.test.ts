@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { createApp } from "./app.ts";
-
-const health = { checks: { postgres: async () => {}, otp: async () => {} } };
+import { testApp } from "./test-app.ts";
 
 function request(corsOrigins: string[] | undefined, origin: string) {
-  return createApp({ health, corsOrigins }).request("/health", {
+  return testApp({ corsOrigins }).request("/health", {
     headers: { Origin: origin },
   });
 }

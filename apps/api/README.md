@@ -52,6 +52,7 @@ so tests can pass fakes. Tests sit next to the file they test
 | Route | Answer |
 |---|---|
 | `GET /health` | `200` if PostgreSQL and OTP answer within 2 s, `503` otherwise, with the status of each: `{"status":"ok","checks":{"postgres":"ok","otp":"ok"}}` |
+| `GET /search?q=flagy` | Stops whose name matches `q` (2 to 100 characters), best first, at most 10, tolerant to typos and accents ([ADR-0018](../../docs/adr/0018-search-stops-and-places.md)): `{"stops":[{"id":"...","name":"FLAGEY","lat":50.83,"lon":4.37,"feed":"stib","modes":["BUS","TRAM"]}]}`. `400` if `q` is missing, too short or too long. The query is never logged. |
 
 ## Typed client
 

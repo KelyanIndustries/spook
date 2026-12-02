@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { createApp } from "../app.ts";
 import type { Check } from "../lib/checks.ts";
+import { testApp } from "../test-app.ts";
 import type { HealthOptions } from "./health.ts";
 
 const ok: Check = async () => {};
@@ -11,7 +11,7 @@ const failing: Check = async () => {
 const hanging: Check = () => new Promise(() => {});
 
 function request(health: HealthOptions) {
-  return createApp({ health }).request("/health");
+  return testApp({ health }).request("/health");
 }
 
 describe("GET /health", () => {
