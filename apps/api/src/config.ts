@@ -2,6 +2,7 @@ export interface Config {
   port: number;
   databaseUrl: string;
   otpUrl: string;
+  photonUrl: string;
   corsOrigins: string[];
 }
 
@@ -14,6 +15,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     port,
     databaseUrl: required(env, "DATABASE_URL"),
     otpUrl: required(env, "OTP_URL"),
+    photonUrl: required(env, "PHOTON_URL"),
     corsOrigins: list(env.CORS_ORIGINS),
   };
 }

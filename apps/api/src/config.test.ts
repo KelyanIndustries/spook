@@ -5,6 +5,7 @@ import { loadConfig } from "./config.ts";
 const env = {
   DATABASE_URL: "postgres://spook:spook@127.0.0.1:5432/spook",
   OTP_URL: "http://127.0.0.1:8080",
+  PHOTON_URL: "http://127.0.0.1:2322",
 };
 
 describe("loadConfig", () => {
