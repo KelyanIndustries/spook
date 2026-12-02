@@ -15,8 +15,10 @@ export const SEARCH_LIMIT = 10;
 /**
  * Searches the stop index (ADR-0018), tolerant to typos, accents and case.
  * `<%` matches the query against the words of the name, so "fla" already
- * finds "FLAGEY" while typing. The best matches come first, closest whole
- * names before partial ones.
+ * finds "FLAGEY" while typing. Each word of the query must also be found
+ * in the name: "chu liege" does not give "LIEGE Chalet", and "rue haute 12"
+ * gives no stop, which leaves room for the addresses. The best matches
+ * come first, closest whole names before partial ones.
  */
 export async function searchStops(
   db: Db,
@@ -28,6 +30,11 @@ export async function searchStops(
     select id, name, lat, lon, feed, modes
     from stops, q
     where q.q <% immutable_unaccent(lower(name))
+      and not exists (
+        select 1
+        from regexp_split_to_table(q.q, '[^[:alnum:]]+') as word
+        where word <> '' and not (word <% immutable_unaccent(lower(name)))
+      )
     order by
       word_similarity(q.q, immutable_unaccent(lower(name)))
         + similarity(q.q, immutable_unaccent(lower(name))) desc,
