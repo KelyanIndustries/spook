@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { distanceM, feedOf, groupStops, type OtpStop } from "./group.ts";
+import {
+  baseName,
+  distanceM,
+  feedOf,
+  groupStops,
+  type OtpStop,
+} from "./group.ts";
 
 function stop(
   gtfsId: string,
@@ -68,7 +74,7 @@ describe("groupStops", () => {
     assert.equal(rows.length, 1);
     const [row] = rows;
     assert.equal(row?.id, "stib:1");
-    assert.equal(row?.name, "Flagey ");
+    assert.equal(row?.name, "Flagey");
     assert.deepEqual(row?.modes, ["BUS", "TRAM"]);
     assert.deepEqual(row?.stopIds, ["stib:1", "stib:2"]);
     assert.ok(Math.abs((row?.lat ?? 0) - 50.8276) < 1e-9);
@@ -100,6 +106,95 @@ describe("groupStops", () => {
   it("leaves out stops that no route serves", () => {
     assert.deepEqual(groupStops([], [stop("delijn:1", "X", 51, 4, null)]), []);
   });
+
+  it("makes one row of the platforms of a bus station", () => {
+    const platform = (n: number, lon: number) => ({
+      gtfsId: `delijn:S${n}`,
+      name: `Brussel Zuid perron ${n}`,
+      lat: 50.835,
+      lon,
+      vehicleMode: "BUS",
+    });
+    const rows = groupStops(
+      [platform(2, 4.336), platform(8, 4.337)],
+      [
+        stop(
+          "delijn:Q2",
+          "Brussel Zuid perron 2",
+          50.835,
+          4.336,
+          "BUS",
+          "delijn:S2",
+        ),
+        stop(
+          "delijn:Q8",
+          "Brussel Zuid perron 8",
+          50.835,
+          4.337,
+          "TRAM",
+          "delijn:S8",
+        ),
+      ],
+    );
+    assert.deepEqual(rows, [
+      {
+        id: "delijn:S2",
+        name: "Brussel Zuid",
+        lat: 50.835,
+        lon: 4.336,
+        feed: "delijn",
+        modes: ["BUS", "TRAM"],
+        stopIds: ["delijn:Q2", "delijn:Q8"],
+      },
+    ]);
+  });
+
+  it("merges a station with close stops of the same name", () => {
+    const metro = {
+      gtfsId: "stib:49",
+      name: "GARE DU MIDI",
+      lat: 50.8363,
+      lon: 4.3385,
+      vehicleMode: "SUBWAY",
+    };
+    const rows = groupStops(
+      [metro],
+      [
+        stop("stib:8351", "GARE DU MIDI", 50.8363, 4.3385, "SUBWAY", "stib:49"),
+        stop("stib:0631", "GARE DU MIDI", 50.837, 4.3376, "TRAM"),
+        stop("stib:1662", "GARE DU MIDI", 50.8368, 4.3372, "BUS"),
+      ],
+    );
+    assert.deepEqual(rows, [
+      {
+        id: "stib:49",
+        name: "GARE DU MIDI",
+        lat: 50.8363,
+        lon: 4.3385,
+        feed: "stib",
+        modes: ["BUS", "SUBWAY", "TRAM"],
+        stopIds: ["stib:0631", "stib:1662", "stib:8351"],
+      },
+    ]);
+  });
+});
+
+describe("baseName", () => {
+  for (const [name, expected] of [
+    ["Brussel Zuid perron 2", "Brussel Zuid"],
+    ["Antwerpen Zuid perron 2a", "Antwerpen Zuid"],
+    ["Antwerpen Diamant Metro Perron A", "Antwerpen Diamant Metro"],
+    ["BERTRIX Gare - Quai 1", "BERTRIX Gare"],
+    ["CHARLEROI Airport - Quai 10", "CHARLEROI Airport"],
+    ["THEUX Place du Perron", "THEUX Place du Perron"],
+    ["MAASTRICHT Station (Perron D)", "MAASTRICHT Station (Perron D)"],
+    ["Perron 1", "Perron 1"],
+    [" Flagey ", "Flagey"],
+  ]) {
+    it(`"${name}" gives "${expected}"`, () => {
+      assert.equal(baseName(name as string), expected);
+    });
+  }
 });
 
 describe("feedOf", () => {

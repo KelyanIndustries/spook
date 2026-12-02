@@ -20,10 +20,26 @@ export type StopRow = typeof stops.$inferInsert;
 const MAX_GROUP_DISTANCE_M = 500;
 
 /**
- * Builds the rows of the stop index (ADR-0018): one per station with its
- * stops, then one per group of stops without a station that share a name
- * and stand close together. Stops that no route serves (no mode) are left
- * out, and so are stations left without any stop.
+ * A platform number at the end of a name: "Brussel Zuid perron 2",
+ * "BERTRIX Gare - Quai 1", "Antwerpen Diamant Metro Perron A". Travellers
+ * search for the place, not the platform.
+ */
+const PLATFORM_SUFFIX = /[\s-]+(?:perron|quai)\s+(?:\d{1,2}[a-z]?|[a-z])$/i;
+
+/** A station with its served stops, or a stop without a station. */
+interface Candidate {
+  place: OtpStation;
+  isStation: boolean;
+  members: OtpStop[];
+}
+
+/**
+ * Builds the rows of the stop index (ADR-0018). Stations and stops without
+ * a station that share a name, once the platform number is removed, and
+ * stand close together become one row: the platforms of a bus station, or
+ * the metro station and the bus and tram stops of GARE DU MIDI. Stops that
+ * no route serves (no mode) are left out, and so are stations left without
+ * any stop.
  */
 export function groupStops(
   stations: readonly OtpStation[],
@@ -42,43 +58,49 @@ export function groupStops(
     }
   }
 
-  const rows: StopRow[] = [];
+  // Stations first, so that a group made with a station is named and
+  // placed after it.
+  const candidates: Candidate[] = [];
   for (const station of stations) {
     const members = children.get(station.gtfsId);
-    if (!members) continue;
-    rows.push({
-      id: station.gtfsId,
-      name: station.name,
-      lat: station.lat,
-      lon: station.lon,
-      feed: feedOf(station.gtfsId),
-      modes: modesOf(members),
-      stopIds: members.map((stop) => stop.gtfsId).sort(),
-    });
+    if (members) candidates.push({ place: station, isStation: true, members });
+  }
+  for (const stop of [...orphans].sort(byId)) {
+    candidates.push({ place: stop, isStation: false, members: [stop] });
   }
 
-  const byName = new Map<string, OtpStop[]>();
-  for (const stop of [...orphans].sort(byId)) {
-    const key = `${feedOf(stop.gtfsId)}|${stop.name.trim().toLowerCase()}`;
+  const byName = new Map<string, Candidate[]>();
+  for (const candidate of candidates) {
+    const { gtfsId, name } = candidate.place;
+    const key = `${feedOf(gtfsId)}|${baseName(name).toLowerCase()}`;
     const list = byName.get(key) ?? [];
-    list.push(stop);
+    list.push(candidate);
     byName.set(key, list);
   }
+
+  const rows: StopRow[] = [];
   for (const sameName of byName.values()) {
     for (const group of clusterByDistance(sameName)) {
-      const [first] = group as [OtpStop, ...OtpStop[]];
+      const [first] = group as [Candidate, ...Candidate[]];
+      const members = group.flatMap((candidate) => candidate.members);
+      const station = group.find((candidate) => candidate.isStation)?.place;
       rows.push({
-        id: first.gtfsId,
-        name: first.name,
-        lat: mean(group.map((stop) => stop.lat)),
-        lon: mean(group.map((stop) => stop.lon)),
-        feed: feedOf(first.gtfsId),
-        modes: modesOf(group),
-        stopIds: group.map((stop) => stop.gtfsId),
+        id: first.place.gtfsId,
+        name: baseName(first.place.name),
+        lat: station?.lat ?? mean(members.map((stop) => stop.lat)),
+        lon: station?.lon ?? mean(members.map((stop) => stop.lon)),
+        feed: feedOf(first.place.gtfsId),
+        modes: modesOf(members),
+        stopIds: members.map((stop) => stop.gtfsId).sort(),
       });
     }
   }
   return rows;
+}
+
+/** The name without its platform number: "Brussel Zuid perron 2" → "Brussel Zuid". */
+export function baseName(name: string): string {
+  return name.replace(PLATFORM_SUFFIX, "").trim() || name.trim();
 }
 
 /** The feed id is the prefix OTP adds to every GTFS id, e.g. "sncb". */
@@ -86,15 +108,17 @@ export function feedOf(gtfsId: string): string {
   return gtfsId.slice(0, gtfsId.indexOf(":"));
 }
 
-/** Each stop joins the first group whose first stop is close enough. */
-function clusterByDistance(list: readonly OtpStop[]): OtpStop[][] {
-  const groups: OtpStop[][] = [];
-  for (const stop of list) {
+/** Each candidate joins the first group whose first one is close enough. */
+function clusterByDistance(list: readonly Candidate[]): Candidate[][] {
+  const groups: Candidate[][] = [];
+  for (const candidate of list) {
     const group = groups.find(
-      ([first]) => first && distanceM(first, stop) <= MAX_GROUP_DISTANCE_M,
+      ([first]) =>
+        first &&
+        distanceM(first.place, candidate.place) <= MAX_GROUP_DISTANCE_M,
     );
-    if (group) group.push(stop);
-    else groups.push([stop]);
+    if (group) group.push(candidate);
+    else groups.push([candidate]);
   }
   return groups;
 }
