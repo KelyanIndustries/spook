@@ -62,7 +62,7 @@ export function SearchPanel({ onSelect }: Props) {
 
   return (
     <View style={styles.panel}>
-      <View style={styles.header}>
+      <View style={styles.band}>
         <View style={styles.brand}>
           <View style={styles.mark} />
           <Text style={styles.wordmark} accessibilityRole="header">
@@ -72,17 +72,19 @@ export function SearchPanel({ onSelect }: Props) {
         <ServiceStatus />
       </View>
 
-      {!showList && !picked && (
-        <Text style={styles.tagline}>{t("home.tagline")}</Text>
-      )}
+      <View style={styles.body}>
+        <SearchField
+          value={query}
+          onChangeText={type}
+          onSubmit={() => pick(results[active])}
+          onKey={onKey}
+        />
+        <LoadingBar active={search.status === "loading"} />
 
-      <SearchField
-        value={query}
-        onChangeText={type}
-        onSubmit={() => pick(results[active])}
-        onKey={onKey}
-      />
-      <LoadingBar active={search.status === "loading"} />
+        {!showList && !picked && (
+          <Text style={styles.tagline}>{t("home.tagline")}</Text>
+        )}
+      </View>
 
       {showList && (
         <View style={styles.list}>
@@ -167,52 +169,47 @@ function LoadingBar({ active }: { active: boolean }) {
 
 const styles = StyleSheet.create({
   panel: {
-    padding: space.lg,
-    paddingBottom: space.md,
-    borderRadius: radius.lg,
+    overflow: "hidden",
+    borderRadius: radius.md,
     backgroundColor: color.paper,
     ...elevation.panel,
   },
-  header: {
+  /** The black band on top, like the header of a station sign. */
+  band: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: space.md,
+    gap: space.md,
+    height: 48,
+    paddingHorizontal: space.lg,
+    backgroundColor: color.ink,
   },
   brand: { flexDirection: "row", alignItems: "center", gap: space.sm },
   /** The violet square of the logo, a stop on a line map. */
   mark: {
-    width: 12,
-    height: 12,
-    borderRadius: 3,
+    width: 14,
+    height: 14,
+    borderRadius: 2,
     backgroundColor: color.accent,
   },
-  wordmark: { ...text.wordmark, color: color.ink, marginTop: 3 },
+  wordmark: { ...text.wordmark, color: color.onInk, marginTop: 4 },
+  body: { paddingHorizontal: space.lg, paddingBottom: space.xs },
   tagline: {
     ...text.body,
     color: color.inkMuted,
-    marginTop: -space.xs,
-    marginBottom: space.md,
+    paddingTop: space.sm,
+    paddingBottom: space.md,
   },
-  track: {
-    height: 3,
-    marginHorizontal: space.sm,
-    overflow: "hidden",
-    borderBottomLeftRadius: 2,
-    borderBottomRightRadius: 2,
-  },
+  /** Sits on the rule of the box, so the rule itself seems to run. */
+  track: { height: 3, marginTop: -3, overflow: "hidden" },
   runner: {
     position: "absolute",
     top: 0,
     bottom: 0,
     width: "35%",
-    borderRadius: 2,
     backgroundColor: color.accent,
   },
-  list: {
-    marginTop: space.xs,
-    marginHorizontal: -space.lg,
-  },
+  list: { marginTop: space.xs },
   scroll: { maxHeight: 440 },
   message: {
     paddingHorizontal: space.lg,

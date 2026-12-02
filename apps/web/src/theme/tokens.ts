@@ -24,6 +24,12 @@ export const color = {
   danger: "#c8102e",
   ok: "#15803d",
   warning: "#b45309",
+  /** Text and lights on the black band of the panel. */
+  onInk: "#ffffff",
+  onInkMuted: "#b4b8c2",
+  okBright: "#34d399",
+  warningBright: "#fbbf24",
+  dangerBright: "#f87171",
 } as const;
 
 /**
@@ -63,8 +69,8 @@ export const font = {
 } as const;
 
 export const text = {
-  wordmark: { fontFamily: font.extrabold, fontSize: 24, letterSpacing: -0.6 },
-  input: { fontFamily: font.semibold, fontSize: 17 },
+  wordmark: { fontFamily: font.extrabold, fontSize: 22, letterSpacing: -0.4 },
+  input: { fontFamily: font.semibold, fontSize: 20 },
   title: { fontFamily: font.semibold, fontSize: 16, lineHeight: 20 },
   body: { fontFamily: font.regular, fontSize: 14, lineHeight: 20 },
   small: { fontFamily: font.regular, fontSize: 13, lineHeight: 18 },
@@ -81,9 +87,9 @@ export const text = {
 export const elevation = {
   panel: {
     shadowColor: "#0b0d12",
-    shadowOpacity: 0.16,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.22,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 6 },
     elevation: 8,
   },
 } as const;

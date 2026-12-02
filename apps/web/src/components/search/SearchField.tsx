@@ -4,12 +4,11 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   TextInput,
   type TextInputKeyPressEvent,
   View,
 } from "react-native";
-import { color, radius, space, text } from "@/theme/tokens";
+import { color, space, text } from "@/theme/tokens";
 
 type Props = {
   value: string;
@@ -18,7 +17,10 @@ type Props = {
   onKey: (key: "up" | "down" | "escape") => void;
 };
 
-/** The search box: a thick black frame that turns violet with focus. */
+/**
+ * The search box, written on a thick black rule like the name of a
+ * station on its sign. The rule turns violet with focus.
+ */
 export function SearchField({ value, onChangeText, onSubmit, onKey }: Props) {
   const { t } = useTranslation();
   const [focused, setFocused] = useState(false);
@@ -66,9 +68,14 @@ export function SearchField({ value, onChangeText, onSubmit, onKey }: Props) {
           accessibilityRole="button"
           accessibilityLabel={t("search.clear")}
           hitSlop={8}
-          style={({ pressed }) => [styles.clear, pressed && styles.pressed]}
+          style={({ pressed, hovered }) => [
+            styles.clear,
+            (pressed || hovered) && styles.clearOn,
+          ]}
         >
-          <Text style={styles.clearLabel}>×</Text>
+          {/* Two bars rather than a "×": a glyph sits off centre in the font. */}
+          <View style={[styles.cross, styles.crossA]} />
+          <View style={[styles.cross, styles.crossB]} />
         </Pressable>
       )}
     </View>
@@ -85,17 +92,16 @@ function MagnifierGlyph() {
   );
 }
 
+const CLEAR = 28;
+const CROSS = 12;
+
 const styles = StyleSheet.create({
   frame: {
     flexDirection: "row",
     alignItems: "center",
-    height: 52,
-    paddingLeft: space.md + 2,
-    paddingRight: space.sm,
-    borderWidth: 2,
+    height: 56,
+    borderBottomWidth: 3,
     borderColor: color.ink,
-    borderRadius: radius.md,
-    backgroundColor: color.paper,
   },
   focused: { borderColor: color.accent },
   input: {
@@ -104,23 +110,23 @@ const styles = StyleSheet.create({
     minWidth: 0,
     height: "100%",
     paddingHorizontal: space.md,
-    paddingTop: 3,
+    paddingTop: 4,
     color: color.ink,
-    // The frame already shows focus: no second ring from the browser.
+    // The rule already shows focus: no second ring from the browser.
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : {}),
   },
-  glyph: { width: 18, height: 18 },
+  glyph: { width: 20, height: 20 },
   lens: {
-    width: 13,
-    height: 13,
-    borderRadius: 7,
-    borderWidth: 2.5,
+    width: 15,
+    height: 15,
+    borderRadius: 8,
+    borderWidth: 3,
     borderColor: color.ink,
   },
   handle: {
     position: "absolute",
-    width: 7,
-    height: 2.5,
+    width: 8,
+    height: 3,
     borderRadius: 2,
     backgroundColor: color.ink,
     right: -1,
@@ -128,17 +134,21 @@ const styles = StyleSheet.create({
     transform: [{ rotate: "45deg" }],
   },
   clear: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: "center",
-    justifyContent: "center",
+    width: CLEAR,
+    height: CLEAR,
+    borderRadius: CLEAR / 2,
     backgroundColor: color.paperAlt,
   },
-  pressed: { backgroundColor: color.line },
-  clearLabel: {
-    fontSize: 20,
-    lineHeight: 22,
-    color: color.inkMuted,
+  clearOn: { backgroundColor: color.line },
+  cross: {
+    position: "absolute",
+    top: (CLEAR - 2) / 2,
+    left: (CLEAR - CROSS) / 2,
+    width: CROSS,
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: color.ink,
   },
+  crossA: { transform: [{ rotate: "45deg" }] },
+  crossB: { transform: [{ rotate: "-45deg" }] },
 });

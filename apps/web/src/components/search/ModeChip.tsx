@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
-import { modeColor, otherMode, radius, space, text } from "@/theme/tokens";
+import { modeColor, otherMode, space, text } from "@/theme/tokens";
 
 /** Display order: the heaviest modes first, like on a station sign. */
 const ORDER = ["RAIL", "SUBWAY", "TRAM", "BUS"];
@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.xs + 2,
     paddingTop: 3,
     paddingBottom: 1,
-    borderRadius: radius.sm,
+    borderRadius: 2,
   },
   label: { ...text.label, fontSize: 10 },
 });

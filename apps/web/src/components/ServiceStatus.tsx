@@ -8,19 +8,19 @@ import { color, space, text } from "@/theme/tokens";
 
 const COLORS: Record<Status, string> = {
   checking: color.inkFaint,
-  ok: color.ok,
-  degraded: color.warning,
-  offline: color.danger,
+  ok: color.okBright,
+  degraded: color.warningBright,
+  offline: color.dangerBright,
 };
 
-/** A small pill with a coloured light: is the service up? */
+/** A coloured light and a word, on the black band: is the service up? */
 export function ServiceStatus() {
   const { t } = useTranslation();
   const status = useServiceStatus();
 
   return (
     <View
-      style={styles.pill}
+      style={styles.status}
       accessibilityRole="text"
       accessibilityLiveRegion="polite"
     >
@@ -33,16 +33,12 @@ export function ServiceStatus() {
 }
 
 const styles = StyleSheet.create({
-  pill: {
+  status: {
     flexDirection: "row",
     alignItems: "center",
     flexShrink: 1,
-    gap: 6,
-    paddingVertical: space.xs,
-    paddingHorizontal: space.sm + 2,
-    borderRadius: 999,
-    backgroundColor: color.paperAlt,
+    gap: space.sm - 2,
   },
-  light: { width: 7, height: 7, borderRadius: 4 },
-  label: { ...text.small, fontSize: 12, color: color.inkMuted, marginTop: 2 },
+  light: { width: 8, height: 8, borderRadius: 4 },
+  label: { ...text.label, color: color.onInkMuted, marginTop: 2 },
 });
