@@ -3,6 +3,7 @@ import { createApp } from "./app.ts";
 import { loadConfig } from "./config.ts";
 import { createDb, pingDb } from "./services/db.ts";
 import { pingOtp } from "./services/otp.ts";
+import { searchPlaces } from "./services/photon.ts";
 import { searchStops } from "./services/stops.ts";
 
 const config = loadConfig();
@@ -17,7 +18,9 @@ const app = createApp({
     },
   },
   search: {
-    searchStops: (query) => searchStops(db, query),
+    searchStops: (query, limit) => searchStops(db, query, limit),
+    searchPlaces: (query, lang, limit) =>
+      searchPlaces(config.photonUrl, query, lang, limit),
   },
 });
 

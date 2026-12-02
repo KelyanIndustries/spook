@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import type { PlaceResult } from "../services/photon.ts";
 import type { StopResult } from "../services/stops.ts";
 import { testApp } from "../test-app.ts";
+import { MAX_PLACES, MAX_STOPS, type SearchOptions } from "./search.ts";
 
 const flagey: StopResult = {
   id: "stib:1",
@@ -12,32 +14,74 @@ const flagey: StopResult = {
   modes: ["BUS", "TRAM"],
 };
 
-/** Calls /search with a fake search that records what it was asked. */
-async function search(path: string) {
-  const queries: string[] = [];
+const rueHaute: PlaceResult = {
+  type: "address",
+  id: "osm:N1",
+  name: "Rue Haute 12",
+  detail: "1000 Bruxelles",
+  lat: 50.84,
+  lon: 4.35,
+};
+
+/** Calls /search with fake searches that record what they were asked. */
+async function search(
+  path: string,
+  searchPlaces: SearchOptions["searchPlaces"] = async () => [rueHaute],
+) {
+  const calls: unknown[][] = [];
   const app = testApp({
     search: {
-      searchStops: async (query) => {
-        queries.push(query);
+      searchStops: async (...args) => {
+        calls.push(["stops", ...args]);
         return [flagey];
+      },
+      searchPlaces: async (...args) => {
+        calls.push(["places", ...args]);
+        return searchPlaces(...args);
       },
     },
   });
   const res = await app.request(path);
-  return { res, queries };
+  return { res, calls };
 }
 
 describe("GET /search", () => {
-  it("returns the stops found for q", async () => {
-    const { res, queries } = await search("/search?q=flagy");
+  it("returns the stops first, then the places", async () => {
+    const { res } = await search("/search?q=flagy");
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { stops: [flagey] });
-    assert.deepEqual(queries, ["flagy"]);
+    assert.deepEqual(await res.json(), {
+      results: [{ type: "stop", ...flagey }, rueHaute],
+    });
   });
 
-  it("trims q", async () => {
-    const { queries } = await search("/search?q=%20flagy%20");
-    assert.deepEqual(queries, ["flagy"]);
+  it("searches both with the trimmed query and the limits", async () => {
+    const { calls } = await search("/search?q=%20flagy%20&lang=nl");
+    assert.deepEqual(calls, [
+      ["stops", "flagy", MAX_STOPS],
+      ["places", "flagy", "nl", MAX_PLACES],
+    ]);
+  });
+
+  for (const [lang, expected] of [
+    ["fr", "fr"],
+    ["nl-BE", "nl"],
+    ["de", "en"],
+    ["", "en"],
+  ]) {
+    it(`searches places in ${expected} for lang=${lang}`, async () => {
+      const { calls } = await search(`/search?q=flagy&lang=${lang}`);
+      assert.equal(calls[1]?.[2], expected);
+    });
+  }
+
+  it("still returns the stops when the place search fails", async () => {
+    const { res } = await search("/search?q=flagy", async () => {
+      throw new Error("Photon answered with status 503");
+    });
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), {
+      results: [{ type: "stop", ...flagey }],
+    });
   });
 
   const invalid: [string, string][] = [
@@ -48,9 +92,9 @@ describe("GET /search", () => {
   ];
   for (const [label, path] of invalid) {
     it(`returns 400 ${label}, without searching`, async () => {
-      const { res, queries } = await search(path);
+      const { res, calls } = await search(path);
       assert.equal(res.status, 400);
-      assert.deepEqual(queries, []);
+      assert.deepEqual(calls, []);
     });
   }
 });

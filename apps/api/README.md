@@ -28,6 +28,7 @@ Or in Docker, with the rest of the stack: `docker compose up -d` in `infra/`.
 | `PORT` | `3000` | |
 | `DATABASE_URL` | required | `postgres://user:password@host:port/db` |
 | `OTP_URL` | required | Base URL of OpenTripPlanner, e.g. `http://127.0.0.1:8080` |
+| `PHOTON_URL` | required | Base URL of Photon, the geocoder for addresses and places, e.g. `http://127.0.0.1:2322` |
 | `CORS_ORIGINS` | empty | Browser origins allowed to call the API, comma-separated, e.g. `http://localhost:8081`. Only needed when the web app runs on another origin, as in dev |
 
 ## Layout
@@ -38,7 +39,7 @@ src/
 ├── app.ts        createApp(): mounts the routes, exports AppType
 ├── config.ts     environment variables
 ├── routes/       one file per route group, mounted in app.ts
-├── services/     clients for external dependencies (PostgreSQL, OTP)
+├── services/     clients for external dependencies (PostgreSQL, OTP, Photon)
 └── lib/          shared helpers with no dependency on the rest
 ```
 
@@ -52,7 +53,17 @@ so tests can pass fakes. Tests sit next to the file they test
 | Route | Answer |
 |---|---|
 | `GET /health` | `200` if PostgreSQL and OTP answer within 2 s, `503` otherwise, with the status of each: `{"status":"ok","checks":{"postgres":"ok","otp":"ok"}}` |
-| `GET /search?q=flagy` | Stops whose name matches `q` (2 to 100 characters), best first, at most 10, tolerant to typos and accents ([ADR-0018](../../docs/adr/0018-search-stops-and-places.md)): `{"stops":[{"id":"...","name":"FLAGEY","lat":50.83,"lon":4.37,"feed":"stib","modes":["BUS","TRAM"]}]}`. `400` if `q` is missing, too short or too long. The query is never logged. |
+| `GET /search?q=flagy&lang=fr` | Up to 5 stops from our index, tolerant to typos and accents, then up to 5 addresses and places from Photon in `lang` (`fr`, `nl` or `en`, default `en`), see [ADR-0018](../../docs/adr/0018-search-stops-and-places.md). `q` is 2 to 100 characters, otherwise `400`. If Photon fails, the stops are still returned. The query is never logged. Example below. |
+
+```json
+{
+  "results": [
+    { "type": "stop", "id": "stib:1280B", "name": "FLAGEY", "lat": 50.83, "lon": 4.37, "feed": "stib", "modes": ["BUS", "TRAM"] },
+    { "type": "place", "id": "osm:N8751284723", "name": "Flagey", "detail": "1050 Ixelles", "lat": 50.83, "lon": 4.37 },
+    { "type": "address", "id": "osm:N2665165790", "name": "Rue Haute 12", "detail": "1000 Bruxelles", "lat": 50.84, "lon": 4.35 }
+  ]
+}
+```
 
 ## Typed client
 
