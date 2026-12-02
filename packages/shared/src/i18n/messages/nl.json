@@ -7,5 +7,35 @@
     "ok": "Dienst beschikbaar",
     "degraded": "Dienst gedeeltelijk niet beschikbaar",
     "offline": "Dienst niet bereikbaar"
+  },
+  "search": {
+    "label": "Zoek een halte, een adres of een plaats",
+    "placeholder": "Halte, adres of plaats",
+    "clear": "Zoekopdracht wissen",
+    "empty": "Niets gevonden voor ‘{{query}}’",
+    "emptyHint": "Controleer de spelling, of probeer een straat of plaats in de buurt.",
+    "error": "Zoeken is nu niet beschikbaar",
+    "errorHint": "Controleer je verbinding en probeer het zo meteen opnieuw.",
+    "type": {
+      "stop": "Halte",
+      "place": "Plaats",
+      "address": "Adres"
+    }
+  },
+  "modes": {
+    "RAIL": "Trein",
+    "SUBWAY": "Metro",
+    "TRAM": "Tram",
+    "BUS": "Bus"
+  },
+  "operators": {
+    "sncb": "NMBS",
+    "stib": "MIVB",
+    "tec": "TEC",
+    "delijn": "De Lijn"
+  },
+  "map": {
+    "unsupported": "De kaart kan niet worden getoond in deze browser",
+    "unsupportedHint": "Ze heeft WebGL2 nodig. Zoeken werkt wel."
   }
 }

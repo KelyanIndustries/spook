@@ -42,8 +42,8 @@ native need different libraries (`maplibre-gl` and
 `@maplibre/maplibre-react-native`), so a single `Map` component will wrap
 platform-specific files. This needs a spike in M1.
 
-The styling approach (NativeWind, Tamagui, plain StyleSheet) is left for a
-later ADR.
+The styling approach (NativeWind, Tamagui, plain StyleSheet) was left for a
+later ADR, see ADR-0020.
 
 ### Consequences
 

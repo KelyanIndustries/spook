@@ -7,5 +7,35 @@
     "ok": "Service disponible",
     "degraded": "Service partiellement indisponible",
     "offline": "Service injoignable"
+  },
+  "search": {
+    "label": "Rechercher un arrêt, une adresse ou un lieu",
+    "placeholder": "Arrêt, adresse ou lieu",
+    "clear": "Effacer la recherche",
+    "empty": "Aucun résultat pour « {{query}} »",
+    "emptyHint": "Vérifiez l'orthographe, ou essayez une rue ou un lieu proche.",
+    "error": "La recherche est indisponible pour le moment",
+    "errorHint": "Vérifiez votre connexion et réessayez dans un instant.",
+    "type": {
+      "stop": "Arrêt",
+      "place": "Lieu",
+      "address": "Adresse"
+    }
+  },
+  "modes": {
+    "RAIL": "Train",
+    "SUBWAY": "Métro",
+    "TRAM": "Tram",
+    "BUS": "Bus"
+  },
+  "operators": {
+    "sncb": "SNCB",
+    "stib": "STIB",
+    "tec": "TEC",
+    "delijn": "De Lijn"
+  },
+  "map": {
+    "unsupported": "La carte ne peut pas s’afficher dans ce navigateur",
+    "unsupportedHint": "Elle a besoin de WebGL2. La recherche fonctionne quand même."
   }
 }
